@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi horario verde</title>
+<meta name="claude:search" content="Aplicación inspirada en la ingeniería ambiental y la naturaleza para armar y guardar varios horarios académicos semanales. Se agregan materias, se ven en una cuadrícula de colores con aviso de cruces y suma de créditos. Tiene un molino de viento que gira, capas de suelo, curvas de nivel y hojas que caen. Permite elegir modo claro u oscuro.">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@800&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--fondo:#f4f9ec;--panel:#fffdf6e6;--campo:#fff;--tinta:#17301f;--suave:#4f6350;--linea:#d9e6ca;--curva:#2f7d3226;--cielo1:#ffe7b0;--cielo2:#eef6da;--titulo:#2c7340;--molino:#7d8f75;--accion:#34813f;--sobre:#fff;--alerta:#a8201a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);accent-color:#2f7d32;-webkit-tap-highlight-color:#2f7d3233}
+::selection{background:#a7c957;color:#132012}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tinta);font:16px/1.5 Nunito,system-ui,sans-serif;background:var(--fondo)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:repeating-radial-gradient(circle at 8% 22%,transparent 0 34px,var(--curva) 34px 36px),repeating-radial-gradient(circle at 96% 78%,transparent 0 46px,var(--curva) 46px 48px)}
+main{max-width:1140px;margin:auto;padding:16px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+header,.ancho{grid-column:1/-1}
+@media(min-width:900px){main{grid-template-columns:320px minmax(0,1fr);align-items:start}}
+header{overflow:hidden;border-radius:26px;border:1px solid var(--linea);background:linear-gradient(var(--cielo1),var(--cielo2));padding:20px 20px 0}
+header::after{content:"";display:block;height:34px;margin:0 -20px;background:linear-gradient(#6a9f40 0 6px,#8a6240 0 15px,#ad7c4f 0 23px,#d18b58 0 29px,#ead3a4 0)}
+h1{margin:0 0 12px;font:800 clamp(1.8rem,7vw,2.7rem)/1.15 Bitter,serif;color:var(--titulo)}
+.paisaje{position:relative;height:120px;margin:0 -20px;overflow:hidden}
+.paisaje span{position:absolute;border-radius:50%}
+.sol{left:28px;bottom:48px;width:46px;height:46px;background:#f29a2e;box-shadow:0 0 0 9px #f29a2e40}
+.l1{left:-15%;bottom:-70px;width:78%;height:125px;background:#9acb6c}
+.l2{right:-15%;bottom:-80px;width:88%;height:130px;background:#6cae58}
+.paisaje .molino{right:20%;bottom:28px;width:5px;height:56px;border-radius:3px;background:var(--molino)}
+.molino i{position:absolute;width:72px;height:72px;left:-33.5px;top:-36px;background:var(--molino);clip-path:polygon(50% 0,56% 44%,93% 75%,50% 57%,7% 75%,44% 44%);animation:girar 6s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+section{background:var(--panel);border:1px solid var(--linea);border-radius:22px;padding:16px;min-width:0;box-shadow:0 6px 18px #14532d1f}
+h2{margin:0 0 12px;font:800 1.25rem Bitter,serif;color:var(--titulo)}
+h2::before{content:"";display:inline-block;width:.75em;height:.75em;margin-right:8px;border-radius:0 100%;background:#6da544}
+input,select,button{font:inherit;color:var(--tinta);background:var(--campo);border:2px solid var(--linea);border-radius:12px;padding:7px 11px;min-width:0}
+input,select{width:100%}
+button{cursor:pointer;font-weight:800}
+:focus-visible{outline:3px solid #f29a2e;outline-offset:2px}
+#pestanas,.opciones{display:flex;flex-wrap:wrap;gap:8px}
+#pestanas button{border-radius:99px}
+#pestanas button[aria-pressed=true]{background:var(--accion);border-color:var(--accion);color:var(--sobre)}
+.opciones{margin-top:10px}.opciones input{flex:1 1 180px;width:auto}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dato{background:#3d8546;color:#fff;border-radius:26px 6px;padding:12px;font-size:.85rem;font-weight:800}
+.dato:nth-child(2){background:#a5693a}.dato:nth-child(3){background:#c3df7a;color:#132012}
+.dato b{display:block;font:800 2.1rem/1.1 Bitter,serif}
+#cruces{margin:0;background:#a8201a;color:#fff;border-radius:14px;padding:12px;font-weight:800}#cruces:empty{display:none}
+label{display:block;font-size:.9rem;font-weight:800;margin:10px 0 3px}
+.principal{background:var(--accion);border-color:var(--accion);color:var(--sobre);width:100%;margin-top:12px}
+.bloque{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:12px}.bloque select{grid-column:1/-1}
+#aviso{color:var(--alerta);margin:6px 0;font-weight:800}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.semana{display:grid;grid-template-columns:44px repeat(6,minmax(100px,1fr));column-gap:5px;min-width:670px}
+.dia{text-align:center;font-weight:800;padding:6px 2px;margin-bottom:10px;border-radius:14px 4px;background:#3d8546;color:#fff}
+.col,.horas{position:relative}
+.col{border-radius:8px;background:var(--fondo) repeating-linear-gradient(var(--linea) 0 1px,transparent 1px 48px)}
+.horas span{position:absolute;font-size:.75rem;font-weight:800;color:var(--suave)}
+.clase{position:absolute;overflow:hidden;border:0;border-radius:14px 4px;padding:4px 7px;font-size:.76rem;font-weight:400;line-height:1.25;text-align:left;overflow-wrap:anywhere;box-shadow:0 2px 5px #0004}
+.clase b{display:block}.clase.cruce{outline:3px dashed var(--alerta);outline-offset:1px}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
+li:first-child{border-top:0}
+li div{flex:1;min-width:130px;font-size:.92rem}
+li button{font-size:.85rem;padding:4px 9px}
+.punto{width:22px;height:22px;border-radius:0 100%;flex:none}
+#fondo{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+#fondo i{position:absolute;bottom:100%;width:22px;height:22px;border-radius:0 100%;background:var(--c);opacity:.8;animation:caer var(--t) linear var(--d) infinite}
+@keyframes caer{50%{transform:translate(34px,55vh) rotate(180deg)}to{transform:translate(-8px,calc(100vh + 60px)) rotate(360deg)}}
+.solo{display:none}
+@media(prefers-reduced-motion:reduce){#fondo{display:none}.molino i{animation:none}}
+@media print{.no-print,.opciones,#pestanas,.paisaje,header::after,body::before{display:none!important}main{display:block}.solo{display:block}.semana{min-width:0;grid-template-columns:40px repeat(6,1fr)}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.titulo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.titulo h1{margin:0}
+:root[data-modo=oscuro]{color-scheme:dark;--fondo:#1f3527;--panel:#2b4634f2;--campo:#223a2b;--tinta:#f0f7e8;--suave:#c6d8be;--linea:#4a6b52;--curva:#a7c95724;--cielo1:#1d4434;--cielo2:#356041;--titulo:#e0f3bd;--molino:#e8f0e0;--accion:#a7c957;--sobre:#132012;--alerta:#ffb4aa}
+[data-modo=oscuro] .sol{background:#f1f4dc;box-shadow:0 0 20px #f1f4dcaa}
+[data-modo=oscuro] .l1{background:#528c46}[data-modo=oscuro] .l2{background:#3c7539}
+</style>
+</head>
+<body>
+<div id="fondo" class="no-print" aria-hidden="true"><i style="left:4%;--t:15s;--d:-2s;--c:#6da544"></i><i style="left:18%;--t:21s;--d:-13s;--c:#b4531f"></i><i style="left:33%;--t:17s;--d:-8s;--c:#a7c957"></i><i style="left:47%;--t:24s;--d:-19s;--c:#f29a2e"></i><i style="left:61%;--t:16s;--d:-5s;--c:#2f7d32"></i><i style="left:73%;--t:20s;--d:-15s;--c:#6da544"></i><i style="left:85%;--t:18s;--d:-10s;--c:#b4531f"></i><i style="left:93%;--t:23s;--d:-1s;--c:#a7c957"></i></div>
+<main>
+<header><div class="titulo"><h1>Mi horario 🌱</h1><button type="button" id="modo" class="no-print"></button></div><nav id="pestanas" aria-label="Tus horarios"></nav>
+<div class="opciones"><input id="nombreH" aria-label="Nombre del horario" maxlength="30"><button id="duplicar">Duplicar</button><button id="borrarH">Borrar horario</button></div><p id="titImp" class="solo"></p><div class="paisaje" aria-hidden="true"><span class="sol"></span><span class="l1"></span><span class="l2"></span><span class="molino"><i></i></span></div></header>
+<div class="datos ancho"><div class="dato"><b id="nm"></b>materias</div><div class="dato"><b id="nc"></b>créditos</div><div class="dato"><b id="nh"></b>horas a la semana</div></div>
+<p id="cruces" class="ancho" aria-live="polite"></p>
+
+<section class="no-print">
+<h2 id="titulo">Agregar materia</h2>
+<form id="form">
+<label for="nombre">Materia</label><input id="nombre" required placeholder="Ej. Hidrología">
+<label for="info">Salón, grupo o profesor (opcional)</label><input id="info">
+<label for="creditos">Créditos (opcional)</label><input id="creditos" type="number" min="0" max="20">
+<label>Días y horas de clase</label><div id="bloques"></div>
+<button type="button" id="otro">+ Añadir otro día</button>
+<p id="aviso" role="alert"></p>
+<button class="principal" id="guardar">Guardar materia</button>
+<button type="button" id="cancelar" hidden style="width:100%;margin-top:6px">Cancelar cambios</button>
+</form>
+</section>
+
+<section><h2>Mi semana</h2><div class="scroll"><div class="semana" id="semana"></div></div></section>
+
+<section class="no-print"><h2>Mis materias</h2><ul id="lista"></ul></section>
+</main>
+<script>
+const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const COLORES=['#6bb56a','#f6ad52','#c79263','#c3df7a','#e8895a','#9ccb97','#ead3a4','#a9bd55'];
+const $=id=>document.getElementById(id);
+let datos,editando=null,porBorrar=null,borrandoH=false;
+try{datos=JSON.parse(localStorage.getItem('horarios-verde'))}catch(e){}
+if(!datos?.horarios?.length)datos={horarios:[{nombre:'Horario 1',materias:[]}],activo:0};
+const ANTES=['#2f7d32','#f29a2e','#7a4a24','#a7c957','#b4531f','#14532d','#d9b77e','#6b7f2a'];
+datos.horarios.forEach(h=>h.materias.forEach(m=>{const i=ANTES.indexOf(m.color);if(i>-1)m.color=COLORES[i]}));
+let materias=datos.horarios[datos.activo].materias;
+const guardar=()=>{datos.horarios[datos.activo].materias=materias;try{localStorage.setItem('horarios-verde',JSON.stringify(datos))}catch(e){}};
+const luz=c=>{const n=parseInt(c.slice(1),16);return(n>>16)*.299+(n>>8&255)*.587+(n&255)*.114};
+function abrir(i){datos.activo=i;materias=datos.horarios[i].materias;porBorrar=null;borrandoH=false;guardar();limpiar();pintar()}
+function crear(nombre,lista){datos.horarios.push({nombre,materias:lista});abrir(datos.horarios.length-1)}
+const min=h=>{const[a,b]=h.split(':');return a*60+ +b};
+const chocan=(a,b)=>a.dia==b.dia&&min(a.ini)<min(b.fin)&&min(b.ini)<min(a.fin);
+function el(tag,texto,clase){const e=document.createElement(tag);if(texto!=null)e.textContent=texto;if(clase)e.className=clase;return e}
+
+function nuevoBloque(b={dia:0,ini:'07:00',fin:'09:00'}){
+  const d=el('div',null,'bloque'),s=el('select');
+  DIAS.forEach((n,i)=>s.add(new Option(n,i)));s.value=b.dia;s.setAttribute('aria-label','Día');
+  const hora=(v,n)=>{const i=el('input');i.type='time';i.required=true;i.value=v;i.setAttribute('aria-label',n);return i};
+  const x=el('button','✕');x.type='button';x.setAttribute('aria-label','Quitar este día');
+  x.onclick=()=>{if($('bloques').children.length>1)d.remove()};
+  d.append(s,hora(b.ini,'Hora de inicio'),hora(b.fin,'Hora de fin'),x);$('bloques').append(d);
+}
+function limpiar(){
+  editando=null;$('form').reset();$('bloques').textContent='';nuevoBloque();$('aviso').textContent='';
+  $('titulo').textContent='Agregar materia';$('cancelar').hidden=true;
+}
+function editar(m){
+  limpiar();editando=m;$('nombre').value=m.nombre;$('info').value=m.info;$('creditos').value=m.creditos||'';
+  $('bloques').textContent='';m.bloques.forEach(nuevoBloque);
+  $('titulo').textContent='Editar materia';$('cancelar').hidden=false;$('form').scrollIntoView();
+}
+$('otro').onclick=()=>nuevoBloque();
+$('cancelar').onclick=limpiar;
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const bloques=[...$('bloques').children].map(d=>{const[s,i,f]=d.children;return{dia:+s.value,ini:i.value,fin:f.value}});
+  if(!$('nombre').value.trim())return $('aviso').textContent='Escribe el nombre de la materia.';
+  if(bloques.some(b=>min(b.fin)<=min(b.ini)))return $('aviso').textContent='La hora de fin debe ser después de la hora de inicio.';
+  const m={nombre:$('nombre').value.trim(),info:$('info').value.trim(),creditos:+$('creditos').value||0,bloques,
+    color:editando?editando.color:(COLORES.find(c=>!materias.some(x=>x.color==c))||COLORES[materias.length%COLORES.length])};
+  if(editando)materias[materias.indexOf(editando)]=m;else materias.push(m);
+  guardar();limpiar();pintar();
+};
+
+function pintar(){
+  const todos=materias.flatMap(m=>m.bloques.map(b=>({...b,m})));
+  const desde=Math.min(7,...todos.map(b=>Math.floor(min(b.ini)/60)));
+  const hasta=Math.max(18,...todos.map(b=>Math.ceil(min(b.fin)/60)));
+  const alto=(hasta-desde)*48+'px',px=t=>(t-desde*60)*.8;
+  const s=$('semana');s.textContent='';s.append(el('div'));
+  DIAS.forEach(d=>s.append(el('div',d,'dia')));
+  const horas=el('div',null,'horas');horas.style.height=alto;
+  for(let h=desde;h<hasta;h++){const t=el('span',h+':00');t.style.top=px(h*60)+'px';horas.append(t)}
+  s.append(horas);
+  const cruces=new Set();
+  DIAS.forEach((_,d)=>{
+    const col=el('div',null,'col');col.style.height=alto;
+    const dia=todos.filter(b=>b.dia==d).sort((a,b)=>min(a.ini)-min(b.ini));
+    const carriles=[];
+    dia.forEach(b=>{let i=carriles.findIndex(f=>f<=min(b.ini));if(i<0)i=carriles.length;carriles[i]=min(b.fin);b.carril=i});
+    dia.forEach((b,i)=>dia.slice(i+1).forEach(o=>{if(chocan(b,o)){b.cruce=o.cruce=true;cruces.add(`${DIAS[d]}: ${b.m.nombre} y ${o.m.nombre}`)}}));
+    dia.forEach(b=>{
+      const c=el('button',null,'clase'+(b.cruce?' cruce':''));
+      const n=b.cruce?carriles.length:1,i=b.cruce?b.carril:0;
+      Object.assign(c.style,{top:px(min(b.ini))+'px',height:px(min(b.fin))-px(min(b.ini))-2+'px',left:`${i*100/n}%`,width:`${100/n}%`,background:b.m.color,color:luz(b.m.color)>115?'#132012':'#fff'});
+      c.append(el('b',b.m.nombre),el('div',`${b.ini}–${b.fin}`),el('div',b.m.info));
+      c.onclick=()=>editar(b.m);col.append(c);
+    });
+    s.append(col);
+  });
+  const l=$('lista');l.textContent='';
+  if(!materias.length)l.append(el('li','Todavía no hay materias. Agrega la primera con el formulario.'));
+  materias.forEach(m=>{
+    const li=el('li'),p=el('span',null,'punto'),t=el('div'),e=el('button','Editar'),q=el('button',porBorrar==m?'¿Seguro?':'Borrar');
+    p.style.background=m.color;t.append(el('b',m.nombre),el('div',m.bloques.map(b=>`${DIAS[b.dia].slice(0,3)} ${b.ini}–${b.fin}`).join(', ')));
+    t.append(el('div',[m.info,m.creditos?'Créditos: '+m.creditos:''].filter(Boolean).join('. ')));
+    e.onclick=()=>editar(m);
+    q.onclick=()=>{if(porBorrar!=m){porBorrar=m}else{materias=materias.filter(x=>x!=m);porBorrar=null;if(editando==m)limpiar();guardar()}pintar()};
+    li.append(p,t,e,q);l.append(li);
+  });
+  const horasSem=todos.reduce((a,b)=>a+min(b.fin)-min(b.ini),0)/60;
+  $('nm').textContent=materias.length;$('nc').textContent=materias.reduce((a,m)=>a+m.creditos,0);$('nh').textContent=+horasSem.toFixed(1);
+  const p=$('pestanas');p.textContent='';
+  datos.horarios.forEach((h,i)=>{const b=el('button',h.nombre);b.setAttribute('aria-pressed',i==datos.activo);b.onclick=()=>abrir(i);p.append(b)});
+  const mas=el('button','+ Nuevo horario');mas.onclick=()=>crear('Horario '+(datos.horarios.length+1),[]);p.append(mas);
+  $('nombreH').value=$('titImp').textContent=datos.horarios[datos.activo].nombre;
+  $('borrarH').textContent=borrandoH?'¿Seguro? Toca otra vez':'Borrar horario';
+  $('cruces').textContent=cruces.size?'Hay cruces de horario. '+[...cruces].join('; ')+'.':'';
+}
+$('nombreH').onchange=e=>{datos.horarios[datos.activo].nombre=e.target.value.trim()||'Sin nombre';guardar();pintar()};
+$('duplicar').onclick=()=>crear(datos.horarios[datos.activo].nombre+' (copia)',JSON.parse(JSON.stringify(materias)));
+$('borrarH').onclick=()=>{
+  if(!borrandoH){borrandoH=true;pintar();return}
+  datos.horarios.splice(datos.activo,1);
+  if(!datos.horarios.length)datos.horarios.push({nombre:'Horario 1',materias:[]});
+  abrir(0);
+};
+let modo='claro';try{modo=localStorage.getItem('modo-verde')||'claro'}catch(e){}
+function aplicarModo(){document.documentElement.dataset.modo=modo;$('modo').textContent=modo=='oscuro'?'☀️ Modo claro':'🌙 Modo oscuro'}
+$('modo').onclick=()=>{modo=modo=='oscuro'?'claro':'oscuro';try{localStorage.setItem('modo-verde',modo)}catch(e){}aplicarModo()};
+aplicarModo();
+limpiar();pintar();
+</script>
+</body>
+</html>
